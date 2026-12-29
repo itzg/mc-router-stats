@@ -1,0 +1,62 @@
+version: 2
+
+project_name: mc-router-stats
+release:
+  github:
+    owner: itzg
+    name: mc-router-stats
+before:
+  hooks:
+    - go mod download
+builds:
+  - id: mc-router-stats
+    main: .
+    binary: mc-router-stats
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+      - arm
+    goarm:
+      - "6"
+    ignore:
+      - goos: windows
+        goarch: arm
+      - goos: windows
+        goarch: arm64
+    env:
+      - CGO_ENABLED=0
+archives:
+  - files:
+      - LICENSE
+      - README.md
+dockers_v2:
+  - images:
+      - "itzg/{{ .ProjectName }}"
+      - "ghcr.io/itzg/{{ .ProjectName }}"
+    dockerfile: Dockerfile
+    platforms:
+      - linux/amd64
+      - linux/arm64
+      - linux/arm/v6
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    labels:
+      org.opencontainers.image.title: "mc-router-stats"
+      org.opencontainers.image.description: "Receives mc-router webhooks and exposes Prometheus metrics."
+      org.opencontainers.image.source: "{{ .GitURL }}"
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .Date }}"
+      org.opencontainers.image.name: "{{ .ProjectName }}"
+changelog:
+  filters:
+    exclude:
+      - '^ci:'
+      - '^docs:'
+      - '^misc:'
+      - '^test:'
