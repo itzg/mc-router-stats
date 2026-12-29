@@ -1,0 +1,31 @@
+# Proof of concept: connect a Minecraft client to localhost:25565,
+# then see the metrics at http://localhost:8080/metrics
+services:
+  router:
+    image: itzg/mc-router
+    environment:
+      MAPPING: localhost=mc:25565
+      WEBHOOK_URL: http://stats:8080/webhook
+      WEBHOOK_HEADERS: Authorization=Bearer ${WEBHOOK_TOKEN:-change-me}
+    ports:
+      - "25565:25565"
+
+  stats:
+    build: .
+    environment:
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-change-me}
+      METRICS_PLAYERS: "true"
+    ports:
+      # /metrics is unauthenticated, so only publish it locally
+      - "127.0.0.1:8080:8080"
+
+  mc:
+    image: itzg/minecraft-server
+    environment:
+      # accepts the Minecraft EULA: https://www.minecraft.net/eula
+      EULA: true
+    volumes:
+      - mc-data:/data
+
+volumes:
+  mc-data:
