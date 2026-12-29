@@ -1,0 +1,15 @@
+FROM cgr.dev/chainguard/static AS base-amd64
+FROM cgr.dev/chainguard/static AS base-arm64
+FROM alpine:3.25 AS base-armv6
+
+ARG TARGETARCH
+ARG TARGETVARIANT
+
+FROM base-${TARGETARCH}${TARGETVARIANT} AS final
+
+ARG TARGETPLATFORM
+
+ENV BIND=:8080
+EXPOSE 8080
+ENTRYPOINT ["/mc-router-stats"]
+COPY $TARGETPLATFORM/mc-router-stats /mc-router-stats

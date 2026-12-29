@@ -37,7 +37,7 @@ dockers_v2:
   - images:
       - "itzg/{{ .ProjectName }}"
       - "ghcr.io/itzg/{{ .ProjectName }}"
-    dockerfile: Dockerfile
+    dockerfile: Dockerfile.release
     platforms:
       - linux/amd64
       - linux/arm64
